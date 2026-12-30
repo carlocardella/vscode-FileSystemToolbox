@@ -59,9 +59,7 @@ export async function getFileMetadata(metadataType: FileMetadataType, appendSele
  * @return {*}  {(string | undefined)}
  */
 export function getFilePath(uri?: Uri): string | undefined {
-    let filePath: string | undefined;
-    uri ? (filePath = uri.fsPath) : (filePath = getDocumentUri()?.fsPath);
-    return filePath;
+    return getDocumentUri(uri)?.fsPath;
 }
 
 /**
@@ -115,10 +113,11 @@ export async function copyFileNameWithoutExtension(uri?: Uri) {
  * If there is no workspace or folder open, the function returns undefined
  * @export
  * @param {boolean} appendSelectionRange Append the active line number of selected lines range
+ * @param {Uri} [uri] Optional URI to use instead of the active editor
  * @return {*}  {(string | undefined)}
  */
-export async function copyRelativeFilePath(appendSelectionRange: boolean): Promise<string | undefined> {
-    const relativeFilePath = await getFileMetadata(FileMetadataType.relativePath, appendSelectionRange);
+export async function copyRelativeFilePath(appendSelectionRange: boolean, uri?: Uri): Promise<string | undefined> {
+    const relativeFilePath = await getFileMetadata(FileMetadataType.relativePath, appendSelectionRange, uri);
     if (!relativeFilePath) {
         return;
     }
@@ -227,9 +226,9 @@ export async function copySelectionWithMetadata(): Promise<string | undefined | 
     return Promise.resolve();
 }
 
-export async function moveFile() {
-    const editor = getActiveEditor();
-    if (!editor) {
+export async function moveFile(uri?: Uri) {
+    const fileUri = getDocumentUri(uri);
+    if (!fileUri) {
         return;
     }
 
@@ -239,7 +238,7 @@ export async function moveFile() {
         return;
     }
 
-    let destinationUri = Uri.joinPath(destinationFolder[0], path.basename(editor.document.fileName));
+    let destinationUri = Uri.joinPath(destinationFolder[0], path.basename(fileUri.fsPath));
     workspace.fs.stat(destinationUri).then(
         (stat) => {
             window.showWarningMessage(`Destination file already exists: ${destinationUri.fsPath}`);
@@ -248,7 +247,7 @@ export async function moveFile() {
         (err) => {
             // the destination file does not exist, we an attempt to move it (this may still fail if the user does not have write permissions)
             try {
-                workspace.fs.rename(editor.document.uri, destinationUri, { overwrite: false });
+                workspace.fs.rename(fileUri, destinationUri, { overwrite: false });
             } catch (error) {
                 console.log(error);
                 window.showErrorMessage(`Failed to move file: ${error}`);
@@ -259,19 +258,19 @@ export async function moveFile() {
 }
 
 
-export async function renameFile() { 
+export async function renameFile(uri?: Uri) {
     // rename file
-    const editor = getActiveEditor();
-    if (!editor) {
+    const fileUri = getDocumentUri(uri);
+    if (!fileUri) {
         return;
     }
 
-    const newFileName = await window.showInputBox({ prompt: "Enter new file name", value: path.basename(editor.document.fileName) });
+    const newFileName = await window.showInputBox({ prompt: "Enter new file name", value: path.basename(fileUri.fsPath) });
     if (!newFileName) {
         return;
     }
 
-    let newUri = Uri.joinPath(editor.document.uri.with({ path: path.dirname(editor.document.uri.path) }), newFileName);
+    let newUri = Uri.joinPath(fileUri.with({ path: path.dirname(fileUri.path) }), newFileName);
     workspace.fs.stat(newUri).then(
         (stat) => {
             window.showWarningMessage(`Destination file already exists: ${newUri.fsPath}`);
@@ -280,7 +279,7 @@ export async function renameFile() {
         (err) => {
             // the destination file does not exist, we an attempt to move it (this may still fail if the user does not have write permissions)
             try {
-                workspace.fs.rename(editor.document.uri, newUri, { overwrite: false });
+                workspace.fs.rename(fileUri, newUri, { overwrite: false });
             } catch (error) {
                 console.log(error);
                 window.showErrorMessage(`Failed to rename file: ${error}`);

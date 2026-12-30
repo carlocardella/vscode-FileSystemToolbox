@@ -7,20 +7,21 @@ import { Uri, workspace, window, WorkspaceEdit } from "vscode";
 /**
  * Duplicate the file open in the active editor
  * @export
+ * @param {Uri} [uri] Optional URI to use instead of the active editor
  * @return {*}  {Promise<void>}
  */
-export async function duplicateFile(): Promise<void> {
-    const currentFilePath = getFilePath();
+export async function duplicateFile(uri?: Uri): Promise<void> {
+    const currentFilePath = getFilePath(uri);
     if (!currentFilePath) {
         return Promise.resolve();
     }
 
-    const folderPath = getFolderPath(false);
+    const folderPath = getFolderPath(false, uri);
     if (!folderPath) {
         return Promise.resolve();
     }
 
-    const currentFileName = getFileName();
+    const currentFileName = getFileName(uri);
     if (!currentFileName) {
         return;
     }
@@ -54,10 +55,11 @@ export async function duplicateFile(): Promise<void> {
 /**
  * Remove the file open in the active editor
  * @export
+ * @param {Uri} [uri] Optional URI to use instead of the active editor
  * @return {*}  {Promise<boolean>}
  */
-export async function removeFile(): Promise<boolean> {
-    const documentUri = getDocumentUri();
+export async function removeFile(uri?: Uri): Promise<boolean> {
+    const documentUri = getDocumentUri(uri);
     if (!documentUri) {
         return Promise.reject(false);
     }
@@ -80,13 +82,14 @@ export async function removeFile(): Promise<boolean> {
  * @export
  * @param {boolean} [relativeToCurrentFile] Create the new file relative to the file open in the active editor
  * @param {boolean} [relativeToWorkspaceRoot] Create the file relative to the workspace root
+ * @param {Uri} [uri] Optional URI to use instead of the active editor
  * @return {*}  {Promise<void>}
  */
-export async function askForFilePathAndName(relativeToCurrentFile?: boolean, relativeToWorkspaceRoot?: boolean): Promise<void> {
+export async function askForFilePathAndName(relativeToCurrentFile?: boolean, relativeToWorkspaceRoot?: boolean, uri?: Uri): Promise<void> {
     let newFilePath: string = "";
 
     if (relativeToCurrentFile) {
-        let currentFilePath = getDocumentUri()?.fsPath;
+        let currentFilePath = getDocumentUri(uri)?.fsPath;
         if (!currentFilePath) {
             return Promise.reject();
         }
@@ -101,7 +104,7 @@ export async function askForFilePathAndName(relativeToCurrentFile?: boolean, rel
     }
 
     if (relativeToWorkspaceRoot) {
-        let workspaceFolder = getWorkspaceFolder()?.uri.fsPath;
+        let workspaceFolder = getWorkspaceFolder(uri)?.uri.fsPath;
         if (!workspaceFolder) {
             return Promise.reject();
         }

@@ -254,7 +254,8 @@
           "command": "vscode-FileSystemToolbox.CopyFileNameWithoutExtension"
         },
         {
-          "command": "vscode-FileSystemToolbox.MoveFile"
+          "command": "vscode-FileSystemToolbox.MoveFile",
+          "when": "!explorerResourceIsFolder"
         }
       ],
       "fst.copy": [

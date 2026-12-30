@@ -2,11 +2,21 @@ import { env, Position, Range, Selection, TextDocument, TextEditor, TextLine, Ur
 import * as path from "path";
 
 /**
- * Returns the Uri of the active document
+ * Returns the Uri passed in by a context menu, or the Uri of the active document
  * @export
+ * @param {(Uri | object)} [uri] Optional URI to use instead of the active editor
  * @return {*}  {(Uri | undefined)}
  */
-export function getDocumentUri(): Uri | undefined {
+export function getDocumentUri(uri?: Uri | object): Uri | undefined {
+    if (uri instanceof Uri) {
+        return uri;
+    }
+
+    // a tab without a file (e.g. Keyboard Shortcuts) only passes in its position, the native menu bar { from: "menu" }
+    if (uri && !("from" in uri)) {
+        return;
+    }
+
     return window.activeTextEditor?.document.uri;
 }
 
@@ -40,8 +50,7 @@ export function getActiveDocument(): TextDocument | undefined {
  * @return {*}  {(WorkspaceFolder | undefined)}
  */
 export function getWorkspaceFolder(fileUri?: Uri): WorkspaceFolder | undefined {
-    let uri: Uri | undefined;
-    fileUri ? (uri = fileUri) : (uri = getDocumentUri());
+    const uri = getDocumentUri(fileUri);
     if (!uri) {
         return;
     }
