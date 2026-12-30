@@ -6,6 +6,12 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 
 ## [Unreleased]
 
+### Fixed
+
+* [#13](https://github.com/carlocardella/vscode-FileSystemToolbox/issues/13)
+  * The commands to delete, move, rename or duplicate a file, to create one and to copy a path use the file that was clicked in the tab or explorer context menu, not the active one
+  * `Move file` is no longer offered for folders in the explorer
+
 ## [1.5.3] - 2026-11-02
 
 ### Fixed

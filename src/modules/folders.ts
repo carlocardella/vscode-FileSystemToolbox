@@ -1,15 +1,16 @@
 import { writeClipboard, getDocumentUri, log } from "./shared";
 import * as path from 'path';
-import { workspace } from "vscode";
+import { Uri, workspace } from "vscode";
 
 /**
  * Returns the path of the folder containing the active file
  * @param {boolean} relativeToWorkspace Returns the path relative to the current workspace
+ * @param {Uri} [uri] Optional URI to use instead of the active editor
  * @export
  * @return {*}  {(string | undefined)}
  */
-export function getFolderPath(relativeToWorkspace: boolean): string | undefined {
-    const filePath = getDocumentUri()?.fsPath;
+export function getFolderPath(relativeToWorkspace: boolean, uri?: Uri): string | undefined {
+    const filePath = getDocumentUri(uri)?.fsPath;
     if (!filePath) {
         log("No active editor found");
         return;
@@ -26,10 +27,11 @@ export function getFolderPath(relativeToWorkspace: boolean): string | undefined 
  * Copies to the clipboard the path of the folder containing the active file
  * @export
  * @param {boolean} relativeToWorkspace Copies the path relative to the current workspace
+ * @param {Uri} [uri] Optional URI to use instead of the active editor
  * @return {*} 
  */
-export async function copyFolderPath(relativeToWorkspace: boolean) {
-    let folderPath = getFolderPath(relativeToWorkspace);
+export async function copyFolderPath(relativeToWorkspace: boolean, uri?: Uri) {
+    let folderPath = getFolderPath(relativeToWorkspace, uri);
     if (!folderPath) { return; }
 
     await writeClipboard(folderPath);

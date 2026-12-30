@@ -35,8 +35,8 @@ export function activate(context: vscode.ExtensionContext) {
         })
     );
     context.subscriptions.push(
-        vscode.commands.registerTextEditorCommand("vscode-FileSystemToolbox.CopyRelativeFilePath", () => {
-            files.copyRelativeFilePath(false);
+        vscode.commands.registerCommand("vscode-FileSystemToolbox.CopyRelativeFilePath", (e) => {
+            files.copyRelativeFilePath(false, e);
         })
     );
     context.subscriptions.push(
@@ -45,28 +45,28 @@ export function activate(context: vscode.ExtensionContext) {
         })
     );
     context.subscriptions.push(
-        vscode.commands.registerTextEditorCommand("vscode-FileSystemToolbox.DuplicateFile", () => {
-            crud.duplicateFile();
+        vscode.commands.registerCommand("vscode-FileSystemToolbox.DuplicateFile", (e) => {
+            crud.duplicateFile(e);
         })
     );
     context.subscriptions.push(
-        vscode.commands.registerTextEditorCommand("vscode-FileSystemToolbox.DeleteFile", () => {
-            crud.removeFile();
+        vscode.commands.registerCommand("vscode-FileSystemToolbox.DeleteFile", (e) => {
+            crud.removeFile(e);
         })
     );
     context.subscriptions.push(
-        vscode.commands.registerTextEditorCommand("vscode-FileSystemToolbox.RenameFile", () => {
-            files.renameFile();
+        vscode.commands.registerCommand("vscode-FileSystemToolbox.RenameFile", (e) => {
+            files.renameFile(e);
         })
     );
     context.subscriptions.push(
-        vscode.commands.registerTextEditorCommand("vscode-FileSystemToolbox.NewFileRelativeToCurrentFile", () => {
-            crud.askForFilePathAndName(true, false);
+        vscode.commands.registerCommand("vscode-FileSystemToolbox.NewFileRelativeToCurrentFile", (e) => {
+            crud.askForFilePathAndName(true, false, e);
         })
     );
     context.subscriptions.push(
-        vscode.commands.registerTextEditorCommand("vscode-FileSystemToolbox.NewFileRelativeToWorkspaceRoot", () => {
-            crud.askForFilePathAndName(false, true);
+        vscode.commands.registerCommand("vscode-FileSystemToolbox.NewFileRelativeToWorkspaceRoot", (e) => {
+            crud.askForFilePathAndName(false, true, e);
         })
     );
     context.subscriptions.push(
@@ -82,20 +82,20 @@ export function activate(context: vscode.ExtensionContext) {
     );
 
     context.subscriptions.push(
-        vscode.commands.registerTextEditorCommand("vscode-FileSystemToolbox.MoveFile", () => {
-            files.moveFile();
+        vscode.commands.registerCommand("vscode-FileSystemToolbox.MoveFile", (e) => {
+            files.moveFile(e);
         })
     );
 
     // folders
     context.subscriptions.push(
-        vscode.commands.registerTextEditorCommand("vscode-FileSystemToolbox.CopyFolderPath", () => {
-            folders.copyFolderPath(false);
+        vscode.commands.registerCommand("vscode-FileSystemToolbox.CopyFolderPath", (e) => {
+            folders.copyFolderPath(false, e);
         })
     );
     context.subscriptions.push(
-        vscode.commands.registerTextEditorCommand("vscode-FileSystemToolbox.CopyRelativeFolderPath", () => {
-            folders.copyFolderPath(true);
+        vscode.commands.registerCommand("vscode-FileSystemToolbox.CopyRelativeFolderPath", (e) => {
+            folders.copyFolderPath(true, e);
         })
     );
 
